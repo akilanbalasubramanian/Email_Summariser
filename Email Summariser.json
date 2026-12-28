@@ -1,0 +1,246 @@
+{
+  "name": "Email Summariser",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "filters": {
+          "readStatus": "unread"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "57865032-ffe9-40fb-83d0-d1c8743f2be3",
+      "name": "Get Unread Emails",
+      "webhookId": "8052357b-97b2-4729-b953-cbdd341f24d6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bpdssKg2ND4k8xnD",
+          "name": "Akilan Gmail"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write ONE line (20 words maximum) describing this email.\nNo greeting, no heading, no extra text.\nSubject: {{ $json.Subject }}\nFrom: {{ $json.From }}\nPreview: {{ $json.snippet }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d15616c5-7997-4b3e-98fe-e1bb57b2f508",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        208
+      ],
+      "id": "db5b3e22-e64f-49bf-89f8-9bc81c59bfcb",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "tqB64QlBgYCEFaZz",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "=output",
+              "renameField": true,
+              "outputFieldName": "output"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ],
+      "id": "007b0085-0b0a-4628-b4e7-b940ab94ff98",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "sendTo": "=akilan.srivat2012@gmail.com",
+        "subject": "Your 5 unread emails",
+        "emailType": "text",
+        "message": "={{ $json.output.join('\\n\\n') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "4492abb1-616d-4887-a7cc-4557b824a34c",
+      "name": "Send Summary Email",
+      "webhookId": "96d06d97-d88e-430f-87f1-95efec7edc9d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bpdssKg2ND4k8xnD",
+          "name": "Akilan Gmail"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "71949a7d-3c10-463e-a669-354f8ae86763",
+      "name": "Telegram Trigger",
+      "webhookId": "804a8764-4139-4378-bc0e-38e80e96d9c0",
+      "credentials": {
+        "telegramApi": {
+          "id": "uNfuIv7YLDYFW0pm",
+          "name": "Genai_Akilan_Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "Summary Sent to Email",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "71dc8fc3-fbe1-4bbe-99c8-5eb0e7f27abc",
+      "name": "Send a text message",
+      "webhookId": "4ff7f015-3019-4551-b09d-3c77fa0f5788",
+      "credentials": {
+        "telegramApi": {
+          "id": "uNfuIv7YLDYFW0pm",
+          "name": "Genai_Akilan_Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Unread Emails": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Send Summary Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Unread Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Summary Email": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7b90017c-545f-4719-b640-99fbb7606483",
+  "meta": {
+    "instanceId": "2d241afa321087906067a3db5417d0a55e99062edb866b7825603826be786166"
+  },
+  "nodeGroups": [],
+  "id": "lAwVzA6XaOVMHjz0",
+  "tags": []
+}

@@ -1,0 +1,153 @@
+{
+  "name": "Basic AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ce93d457-5a7e-4df5-ad34-c1226a6626e8",
+      "name": "When chat message received",
+      "webhookId": "ad1049af-d450-43af-b267-a5c0f6bfa611"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "0a6e2619-19e4-48c5-afb9-b2c8a7c6d970",
+      "name": "Perception"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        96,
+        208
+      ],
+      "id": "06cf0fbd-0133-45cb-9ceb-a747ffed15f0",
+      "name": "Brain",
+      "credentials": {
+        "openAiApi": {
+          "id": "tqB64QlBgYCEFaZz",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "9ed70926-542d-41ba-9c19-d4ccf3f3850c",
+      "name": "Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.3,
+      "position": [
+        384,
+        208
+      ],
+      "id": "70bc6928-f240-4537-8b12-0a846d127fa6",
+      "name": "Action",
+      "webhookId": "2572be3b-b93f-4925-bb46-38ea751301b2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bpdssKg2ND4k8xnD",
+          "name": "Akilan Gmail"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Perception",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Perception",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Perception",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Action": {
+      "ai_tool": [
+        [
+          {
+            "node": "Perception",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "71de26f9-75e3-49b8-8711-2581b27cb0e0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2d241afa321087906067a3db5417d0a55e99062edb866b7825603826be786166"
+  },
+  "nodeGroups": [],
+  "id": "6iuc4jTUtIDVVszq",
+  "tags": []
+}
